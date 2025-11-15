@@ -2,6 +2,7 @@ package br.com.box.investimentos.service;
 
 import br.com.box.investimentos.dto.request.SimulacaoRequest;
 import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
+import br.com.box.investimentos.dto.response.SimulacaoHistoricoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoResponse;
 import br.com.box.investimentos.entity.Produto;
 import br.com.box.investimentos.entity.Simulacao;
@@ -50,20 +51,10 @@ public class SimulacaoService {
     }
 
     @Transactional
-    public List<SimulacaoResponse> listarTodas() {
+    public List<SimulacaoHistoricoResponse> listarTodas() {
         return simulacaoRepository.listAll()
                 .stream()
-                .map(simulacao -> {
-                    var produtoResponse = produtoService.toResponse(simulacao.getProduto());
-
-                    return simulacaoMapper.toResponse(
-                            produtoResponse,
-                            simulacao.getValorFinal(),
-                            simulacao.getRentabilidadeEfetiva(),
-                            simulacao.getPrazoMeses(),
-                            simulacao.getDataSimulacao()
-                    );
-                })
+                .map(simulacaoMapper::toHistorico)
                 .toList();
     }
 }

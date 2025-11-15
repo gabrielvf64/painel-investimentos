@@ -10,12 +10,14 @@ public class SimulacaoCalculator {
 
     public BigDecimal calcularValorFinal(BigDecimal valor, BigDecimal rentabilidadeAnual, int prazoMeses) {
         BigDecimal rentabilidadeProporcional = calcularRentabilidadeProporcional(rentabilidadeAnual, prazoMeses);
-        return valor.multiply(BigDecimal.ONE.add(rentabilidadeProporcional));
+        BigDecimal resultado = valor.multiply(BigDecimal.ONE.add(rentabilidadeProporcional));
+        return resultado.setScale(2, RoundingMode.HALF_UP);
     }
 
     public BigDecimal calcularRentabilidadeProporcional(BigDecimal rentabilidadeAnual, int prazoMeses) {
-        return rentabilidadeAnual
+        BigDecimal proporcional = rentabilidadeAnual
                 .multiply(BigDecimal.valueOf(prazoMeses))
                 .divide(BigDecimal.valueOf(12), 4, RoundingMode.HALF_UP);
+        return proporcional.setScale(2, RoundingMode.HALF_UP);
     }
 }

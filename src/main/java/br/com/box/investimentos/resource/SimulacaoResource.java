@@ -1,7 +1,7 @@
 package br.com.box.investimentos.resource;
 
 import br.com.box.investimentos.dto.request.SimulacaoRequest;
-import br.com.box.investimentos.dto.response.SimulacaoResponse;
+import br.com.box.investimentos.dto.response.SimulacaoHistoricoResponse;
 import br.com.box.investimentos.service.SimulacaoService;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -30,7 +30,7 @@ public class SimulacaoResource {
     }
 
     @GET
-    public List<SimulacaoResponse> listarTodas() {
+    public List<SimulacaoHistoricoResponse> listarTodas() {
         return service.listarTodas();
     }
 }
