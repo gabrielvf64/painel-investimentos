@@ -2,46 +2,68 @@ package br.com.box.investimentos.service;
 
 import br.com.box.investimentos.dto.request.SimulacaoRequest;
 import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
-import br.com.box.investimentos.dto.response.ResultadoSimulacaoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoResponse;
-import br.com.box.investimentos.enums.PerfilRisco;
+import br.com.box.investimentos.entity.Produto;
+import br.com.box.investimentos.entity.Simulacao;
 import br.com.box.investimentos.mapper.SimulacaoMapper;
 import br.com.box.investimentos.repository.SimulacaoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.util.List;
 
 @ApplicationScoped
 public class SimulacaoService {
 
-    private final SimulacaoRepository repository;
-    private final SimulacaoMapper mapper;
+    private final SimulacaoRepository simulacaoRepository;
+    private final SimulacaoMapper simulacaoMapper;
+    private final SimulacaoCalculator simulacaoCalculator;
+    private final ProdutoService produtoService;
 
-    public SimulacaoService(SimulacaoRepository repository, SimulacaoMapper mapper) {
-        this.repository = repository;
-        this.mapper = mapper;
+    public SimulacaoService(SimulacaoRepository simulacaoRepository, SimulacaoMapper simulacaoMapper,
+                            SimulacaoCalculator simulacaoCalculator, ProdutoService produtoService) {
+        this.simulacaoRepository = simulacaoRepository;
+        this.simulacaoMapper = simulacaoMapper;
+        this.simulacaoCalculator = simulacaoCalculator;
+        this.produtoService = produtoService;
     }
 
     @Transactional
     public SimulacaoResponse criar(SimulacaoRequest request) {
+        Produto produtoEntity = produtoService.buscarPorTipo(request.tipoProduto());
 
-        // seria a chamada externa do hackathon
-        ProdutoValidadoResponse produtoMockado = new ProdutoValidadoResponse(
-                101L,
-                "CDB Caixa 2026",
-                request.tipoProduto(),
-                BigDecimal.valueOf(0.12),
-                PerfilRisco.Baixo
-        );
+        ProdutoValidadoResponse produtoValidadoResponse = produtoService.toResponse(produtoEntity);
 
-        BigDecimal valorFinal = request.valor()
-                .multiply(BigDecimal.ONE.add(produtoMockado.rentabilidade()));
+        BigDecimal rentabilidadeEfetiva = simulacaoCalculator.calcularRentabilidadeProporcional(
+                produtoValidadoResponse.rentabilidade(), request.prazoMeses());
 
-        ResultadoSimulacaoResponse resultadoSimulacao = new ResultadoSimulacaoResponse(
-                valorFinal, produtoMockado.rentabilidade(), request.prazoMeses());
+        BigDecimal valorFinal = simulacaoCalculator.calcularValorFinal(
+                request.valor(), produtoValidadoResponse.rentabilidade(), request.prazoMeses());
 
-        return new SimulacaoResponse(produtoMockado, resultadoSimulacao, Instant.now());
+        Simulacao simulacaoEntity = simulacaoMapper.toEntity(produtoEntity, request, valorFinal, rentabilidadeEfetiva);
+
+        simulacaoRepository.persist(simulacaoEntity);
+
+        return simulacaoMapper.toResponse(produtoValidadoResponse, valorFinal, rentabilidadeEfetiva,
+                request.prazoMeses(), simulacaoEntity.getDataSimulacao());
+    }
+
+    @Transactional
+    public List<SimulacaoResponse> listarTodas() {
+        return simulacaoRepository.listAll()
+                .stream()
+                .map(simulacao -> {
+                    var produtoResponse = produtoService.toResponse(simulacao.getProduto());
+
+                    return simulacaoMapper.toResponse(
+                            produtoResponse,
+                            simulacao.getValorFinal(),
+                            simulacao.getRentabilidadeEfetiva(),
+                            simulacao.getPrazoMeses(),
+                            simulacao.getDataSimulacao()
+                    );
+                })
+                .toList();
     }
 }
