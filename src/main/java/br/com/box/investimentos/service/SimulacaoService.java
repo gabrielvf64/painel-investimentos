@@ -3,6 +3,7 @@ package br.com.box.investimentos.service;
 import br.com.box.investimentos.dto.request.SimulacaoRequest;
 import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoHistoricoResponse;
+import br.com.box.investimentos.dto.response.SimulacaoPorProdutoDiaResponse;
 import br.com.box.investimentos.dto.response.SimulacaoResponse;
 import br.com.box.investimentos.entity.Produto;
 import br.com.box.investimentos.entity.Simulacao;
@@ -12,6 +13,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @ApplicationScoped
@@ -56,5 +58,20 @@ public class SimulacaoService {
                 .stream()
                 .map(simulacaoMapper::toHistorico)
                 .toList();
+    }
+
+    public List<SimulacaoPorProdutoDiaResponse> listarPorProdutoDia(String dataInicioString,
+                                                                    String dataFimString,
+                                                                    String produto) {
+        LocalDate dataInicio = parseDate(dataInicioString);
+        LocalDate dataFim = parseDate(dataFimString);
+        return simulacaoRepository.listarPorProdutoDia(dataInicio, dataFim, produto);
+    }
+
+    private LocalDate parseDate(String dataEmString) {
+        if (dataEmString == null || dataEmString.isBlank()) {
+            return null;
+        }
+        return LocalDate.parse(dataEmString.trim());
     }
 }

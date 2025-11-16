@@ -2,6 +2,7 @@ package br.com.box.investimentos.resource;
 
 import br.com.box.investimentos.dto.request.SimulacaoRequest;
 import br.com.box.investimentos.dto.response.SimulacaoHistoricoResponse;
+import br.com.box.investimentos.dto.response.SimulacaoPorProdutoDiaResponse;
 import br.com.box.investimentos.service.SimulacaoService;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -32,5 +33,15 @@ public class SimulacaoResource {
     @GET
     public List<SimulacaoHistoricoResponse> listarTodas() {
         return service.listarTodas();
+    }
+
+    @GET
+    @Path("/por-produto-dia")
+    public List<SimulacaoPorProdutoDiaResponse> listarPorProdutoDia(
+            @QueryParam("dataInicio") String dataInicio,
+            @QueryParam("dataFim") String dataFim,
+            @QueryParam("produto") String produto
+    ) {
+        return service.listarPorProdutoDia(dataInicio, dataFim, produto);
     }
 }
