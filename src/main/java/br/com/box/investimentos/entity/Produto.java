@@ -16,7 +16,7 @@ public class Produto {
 
     private String nome;
 
-    @Enumerated(EnumType.STRING) // armazena o nome do enum no banco
+    @Enumerated(EnumType.STRING)
     private TipoProduto tipo;
 
     private BigDecimal rentabilidade;

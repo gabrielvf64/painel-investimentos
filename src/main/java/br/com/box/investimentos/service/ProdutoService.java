@@ -54,6 +54,14 @@ public class ProdutoService {
                 .toList();
     }
 
+    public Produto buscarPorId(Long produtoId) {
+        Produto produto = produtoRepository.findById(produtoId);
+        if (produto == null) {
+            throw new ProdutoNaoEncontradoException("Produto não encontrado: " + produtoId);
+        }
+        return produto;
+    }
+
     private List<Produto> recomendarConservador() {
         return produtoRepository.findByRisco(PerfilRisco.BAIXO);
     }
