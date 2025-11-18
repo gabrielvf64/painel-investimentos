@@ -1,4 +1,4 @@
-package br.com.box.investimentos.telemetria;
+package br.com.box.investimentos.filter;
 
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
