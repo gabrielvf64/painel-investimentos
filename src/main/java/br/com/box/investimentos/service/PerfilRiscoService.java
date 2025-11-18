@@ -34,7 +34,6 @@ public class PerfilRiscoService {
         List<Investimento> investimentos = investimentoRepository.findByClienteId(clienteId);
         List<Simulacao> simulacoes = simulacaoRepository.findByClienteId(clienteId);
 
-
         BigDecimal volumeInvestido = investimentos.stream()
                 .map(Investimento::getValor)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -43,35 +42,40 @@ public class PerfilRiscoService {
                 .map(Simulacao::getValor)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal volumeTotal = volumeInvestido.add(volumeSimulado);
+        int quantidadeInvestimentos = investimentos.size();
+        int quantidadeSimulacoes = simulacoes.size();
 
+        BigDecimal rentabilidadeMediaInvestimentos = calcularRentabilidadeMediaInvestimentos(investimentos);
+        BigDecimal rentabilidadeMediaSimulacoes = calcularRentabilidadeMediaSimulacoes(simulacoes);
 
-        int quantidadeMovimentacoes = investimentos.size() + simulacoes.size();
+        int scoreInvestimentos = calcularPontuacao(volumeInvestido, quantidadeInvestimentos, rentabilidadeMediaInvestimentos);
+        int scoreSimulacoes = calcularPontuacao(volumeSimulado, quantidadeSimulacoes, rentabilidadeMediaSimulacoes);
 
+        // Pesos definidos: 75% para investimentos reais, 25% para simulações
+        int scoreFinal = (int) Math.round(scoreInvestimentos * 0.75 + scoreSimulacoes * 0.25);
 
-        BigDecimal rentabilidadeMedia = calcularRentabilidadeMedia(investimentos, simulacoes);
-
-
-        int score = calcularPontuacao(volumeTotal, quantidadeMovimentacoes, rentabilidadeMedia);
-
-
-        String perfil = classificarPerfil(score);
+        String perfil = classificarPerfil(scoreFinal);
         String descricao = getDescricaoPerfil(perfil);
 
-        return new PerfilRiscoResponse(clienteId, perfil, score, descricao);
+        return new PerfilRiscoResponse(clienteId, perfil, scoreFinal, descricao);
     }
 
-    private BigDecimal calcularRentabilidadeMedia(List<Investimento> investimentos, List<Simulacao> simulacaos) {
+    private BigDecimal calcularRentabilidadeMediaInvestimentos(List<Investimento> investimentos) {
         BigDecimal soma = BigDecimal.ZERO;
         int count = 0;
-
         for (Investimento investimento : investimentos) {
             if (investimento.getProduto() != null && investimento.getProduto().getRentabilidade() != null) {
                 soma = soma.add(investimento.getProduto().getRentabilidade());
                 count++;
             }
         }
-        for (Simulacao simulacao : simulacaos) {
+        return count == 0 ? BigDecimal.ZERO : soma.divide(BigDecimal.valueOf(count), BigDecimal.ROUND_HALF_UP);
+    }
+
+    private BigDecimal calcularRentabilidadeMediaSimulacoes(List<Simulacao> simulacoes) {
+        BigDecimal soma = BigDecimal.ZERO;
+        int count = 0;
+        for (Simulacao simulacao : simulacoes) {
             if (simulacao.getProduto() != null && simulacao.getProduto().getRentabilidade() != null) {
                 soma = soma.add(simulacao.getProduto().getRentabilidade());
                 count++;
