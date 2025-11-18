@@ -14,6 +14,9 @@ import java.util.List;
 @ApplicationScoped
 public class PerfilRiscoService {
 
+    private static final double PERCENTUAL_PESO_INVESTIMENTOS = 0.85;
+    private static final double PERCENTUAL_PESO_SIMULACOES = 0.15;
+
     private final SimulacaoRepository simulacaoRepository;
     private final InvestimentoRepository investimentoRepository;
     private final PerfilRiscoCalculator calculator;
@@ -46,8 +49,7 @@ public class PerfilRiscoService {
         int scoreInvestimentos = calculator.calcularPontuacao(volumeInvestido, quantidadeInvestimentos, rentabilidadeMediaInvestimentos);
         int scoreSimulacoes = calculator.calcularPontuacao(volumeSimulado, quantidadeSimulacoes, rentabilidadeMediaSimulacoes);
 
-        // Pesos: 75% investimentos reais, 25% simulações
-        int scoreFinal = (int) Math.round(scoreInvestimentos * 0.75 + scoreSimulacoes * 0.25);
+        int scoreFinal = (int) Math.round(scoreInvestimentos * PERCENTUAL_PESO_INVESTIMENTOS + scoreSimulacoes * PERCENTUAL_PESO_SIMULACOES);
 
         PerfilRisco perfil = calculator.classificarPerfil(scoreFinal);
 
