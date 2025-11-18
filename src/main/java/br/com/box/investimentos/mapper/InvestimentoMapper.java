@@ -8,7 +8,7 @@ public class InvestimentoMapper {
     public static InvestimentoResponse toResponse(Investimento investimento) {
         return new InvestimentoResponse(
                 investimento.getId(),
-                investimento.getProduto().getTipo().name(),
+                investimento.getProduto().getTipo().getDescricao(),
                 investimento.getValor(),
                 investimento.getProduto().getRentabilidade(),
                 investimento.getData()
