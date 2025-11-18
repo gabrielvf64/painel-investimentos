@@ -12,6 +12,10 @@ import java.util.List;
 @ApplicationScoped
 public class SimulacaoRepository implements PanacheRepository<Simulacao> {
 
+    public List<Simulacao> findByClienteId(Long clienteId) {
+        return find("clienteId", clienteId).list();
+    }
+
     public List<SimulacaoPorProdutoDiaResponse> listarPorProdutoDia(LocalDate dataInicio, LocalDate dataFim, String produtoNome) {
         StringBuilder sql = getQuery(dataInicio, dataFim, produtoNome);
 
