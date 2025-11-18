@@ -33,7 +33,7 @@ public class SimulacaoService {
     }
 
     @Transactional
-    public SimulacaoResponse criar(SimulacaoRequest request) {
+    public SimulacaoResponse simular(SimulacaoRequest request) {
         Produto produtoEntity = produtoService.buscarPorTipo(request.tipoProduto());
 
         ProdutoValidadoResponse produtoValidadoResponse = produtoService.toResponse(produtoEntity);

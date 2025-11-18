@@ -24,9 +24,9 @@ public class SimulacaoResource {
 
     @POST
     @Path("/simular-investimento")
-    public Response criar(@Valid SimulacaoRequest request) {
+    public Response simular(@Valid SimulacaoRequest request) {
         return Response.status(Response.Status.CREATED)
-                .entity(service.criar(request))
+                .entity(service.simular(request))
                 .build();
     }
 
