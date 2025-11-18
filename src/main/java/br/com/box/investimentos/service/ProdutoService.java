@@ -2,7 +2,7 @@ package br.com.box.investimentos.service;
 
 import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
 import br.com.box.investimentos.entity.Produto;
-import br.com.box.investimentos.enums.PerfilRisco;
+import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.enums.TipoProduto;
 import br.com.box.investimentos.exception.PerfilInvalidoException;
 import br.com.box.investimentos.exception.ProdutoNaoEncontradoException;
@@ -30,15 +30,15 @@ public class ProdutoService {
     }
 
     public List<ProdutoValidadoResponse> recomendarPorPerfil(String perfilString) {
-        PerfilRisco perfilRisco;
+        RiscoProduto riscoProduto;
         try {
-            perfilRisco = PerfilRisco.valueOf(perfilString.toUpperCase());
+            riscoProduto = RiscoProduto.valueOf(perfilString.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new PerfilInvalidoException("Perfil inválido: " + perfilString);
         }
 
         List<Produto> produtos;
-        switch (perfilRisco) {
+        switch (riscoProduto) {
             case BAIXO -> produtos = recomendarConservador();
             case MEDIO -> produtos = recomendarModerado();
             case ALTO -> produtos = recomendarAgressivo();
@@ -46,7 +46,7 @@ public class ProdutoService {
         }
 
         if (produtos.isEmpty()) {
-            throw new ProdutoNaoEncontradoException("Nenhum produto encontrado para perfil: " + perfilRisco.getDescricao());
+            throw new ProdutoNaoEncontradoException("Nenhum produto encontrado para perfil: " + riscoProduto.getDescricao());
         }
 
         return produtos.stream()
@@ -63,18 +63,18 @@ public class ProdutoService {
     }
 
     private List<Produto> recomendarConservador() {
-        return produtoRepository.findByRisco(PerfilRisco.BAIXO);
+        return produtoRepository.findByRisco(RiscoProduto.BAIXO);
     }
 
     private List<Produto> recomendarModerado() {
-        List<Produto> baixo = produtoRepository.findByRisco(PerfilRisco.BAIXO);
-        List<Produto> medio = produtoRepository.findByRisco(PerfilRisco.MEDIO);
+        List<Produto> baixo = produtoRepository.findByRisco(RiscoProduto.BAIXO);
+        List<Produto> medio = produtoRepository.findByRisco(RiscoProduto.MEDIO);
         return Stream.concat(baixo.stream(), medio.stream()).toList();
     }
 
     private List<Produto> recomendarAgressivo() {
-        List<Produto> alto = produtoRepository.findByRisco(PerfilRisco.ALTO);
-        List<Produto> medio = produtoRepository.findByRisco(PerfilRisco.MEDIO);
+        List<Produto> alto = produtoRepository.findByRisco(RiscoProduto.ALTO);
+        List<Produto> medio = produtoRepository.findByRisco(RiscoProduto.MEDIO);
         return Stream.concat(alto.stream(), medio.stream()).toList();
     }
 
@@ -84,7 +84,7 @@ public class ProdutoService {
                 produto.getNome(),
                 produto.getTipo(),
                 produto.getRentabilidade(),
-                PerfilRisco.valueOf(produto.getRisco().toUpperCase())
+                RiscoProduto.valueOf(produto.getRisco().toUpperCase())
         );
     }
 }
