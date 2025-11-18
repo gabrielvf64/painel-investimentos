@@ -24,7 +24,19 @@ public class TelemetriaResponseFilter implements ContainerResponseFilter {
             int tempoResposta = (int) (fim - inicio);
 
             String path = requestContext.getUriInfo().getPath();
-            telemetriaService.registrarChamada(path, tempoResposta);
+
+            telemetriaService.registrarChamada(formataPath(path), tempoResposta);
         }
+    }
+
+    private String formataPath(String path) {
+        String semQueryParams = path.split("\\?")[0];
+
+        String semIdsNumericos = semQueryParams.replaceAll("/\\d+", "");
+
+        return semIdsNumericos.replaceAll(
+                "/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+                ""
+        );
     }
 }
