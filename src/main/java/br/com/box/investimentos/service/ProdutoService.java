@@ -6,6 +6,7 @@ import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.enums.TipoProduto;
 import br.com.box.investimentos.exception.PerfilInvalidoException;
 import br.com.box.investimentos.exception.ProdutoNaoEncontradoException;
+import br.com.box.investimentos.mapper.ProdutoMapper;
 import br.com.box.investimentos.repository.ProdutoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -16,9 +17,12 @@ import java.util.stream.Stream;
 public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
+    private final ProdutoMapper produtoMapper;
 
-    public ProdutoService(ProdutoRepository produtoRepository) {
+    public ProdutoService(ProdutoRepository produtoRepository,
+                          ProdutoMapper produtoMapper) {
         this.produtoRepository = produtoRepository;
+        this.produtoMapper = produtoMapper;
     }
 
     public Produto buscarPorTipo(TipoProduto tipoProduto) {
@@ -50,7 +54,7 @@ public class ProdutoService {
         }
 
         return produtos.stream()
-                .map(this::toResponse)
+                .map(ProdutoMapper::toResponse)
                 .toList();
     }
 
@@ -78,13 +82,4 @@ public class ProdutoService {
         return Stream.concat(alto.stream(), medio.stream()).toList();
     }
 
-    public ProdutoValidadoResponse toResponse(Produto produto) {
-        return new ProdutoValidadoResponse(
-                produto.getId(),
-                produto.getNome(),
-                produto.getTipo(),
-                produto.getRentabilidade(),
-                RiscoProduto.valueOf(produto.getRisco().toUpperCase())
-        );
-    }
 }
