@@ -13,7 +13,7 @@ import java.util.List;
 public class SimulacaoRepository implements PanacheRepository<Simulacao> {
 
     public List<Simulacao> findByClienteId(Long clienteId) {
-        return find("clienteId", clienteId).list();
+        return find("cliente.id", clienteId).list();
     }
 
     public List<SimulacaoPorProdutoDiaResponse> listarPorProdutoDia(LocalDate dataInicio, LocalDate dataFim, String produtoNome) {
