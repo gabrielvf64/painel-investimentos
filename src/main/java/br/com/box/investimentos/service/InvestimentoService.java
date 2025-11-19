@@ -44,7 +44,7 @@ public class InvestimentoService {
         return InvestimentoMapper.toResponse(investimento);
     }
 
-    public List<InvestimentoResponse> listarPorCliente(Long clienteId) {
+    public List<InvestimentoResponse> listarHistoricoPorCliente(Long clienteId) {
         List<Investimento> investimentos = investimentoRepository.findByClienteId(clienteId);
         return investimentos.stream()
                 .map(InvestimentoMapper::toResponse)

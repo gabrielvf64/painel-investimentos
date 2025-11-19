@@ -28,7 +28,7 @@ public class InvestimentoResource {
 
     @GET
     @Path("/{clienteId}")
-    public List<InvestimentoResponse> listarPorCliente(@PathParam("clienteId") Long clienteId) {
-        return investimentoService.listarPorCliente(clienteId);
+    public List<InvestimentoResponse> listarHistoricoPorCliente(@PathParam("clienteId") Long clienteId) {
+        return investimentoService.listarHistoricoPorCliente(clienteId);
     }
 }
