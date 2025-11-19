@@ -5,8 +5,10 @@ import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoHistoricoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoPorProdutoDiaResponse;
 import br.com.box.investimentos.dto.response.SimulacaoResponse;
+import br.com.box.investimentos.entity.Cliente;
 import br.com.box.investimentos.entity.Produto;
 import br.com.box.investimentos.entity.Simulacao;
+import br.com.box.investimentos.mapper.ProdutoMapper;
 import br.com.box.investimentos.mapper.SimulacaoMapper;
 import br.com.box.investimentos.repository.SimulacaoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -23,33 +25,40 @@ public class SimulacaoService {
     private final SimulacaoMapper simulacaoMapper;
     private final SimulacaoCalculator simulacaoCalculator;
     private final ProdutoService produtoService;
+    private final ClienteService clienteService;
 
-    public SimulacaoService(SimulacaoRepository simulacaoRepository, SimulacaoMapper simulacaoMapper,
-                            SimulacaoCalculator simulacaoCalculator, ProdutoService produtoService) {
+    public SimulacaoService(SimulacaoRepository simulacaoRepository,
+                            SimulacaoMapper simulacaoMapper,
+                            SimulacaoCalculator simulacaoCalculator,
+                            ProdutoService produtoService,
+                            ClienteService clienteService) {
         this.simulacaoRepository = simulacaoRepository;
         this.simulacaoMapper = simulacaoMapper;
         this.simulacaoCalculator = simulacaoCalculator;
         this.produtoService = produtoService;
+        this.clienteService = clienteService;
     }
 
     @Transactional
     public SimulacaoResponse simular(SimulacaoRequest request) {
-        Produto produtoEntity = produtoService.buscarPorTipo(request.tipoProduto());
+        Cliente cliente = clienteService.buscarPorId(request.clienteId());
 
-        ProdutoValidadoResponse produtoValidadoResponse = produtoService.toResponse(produtoEntity);
+        Produto produto = produtoService.buscarPorTipo(request.tipoProduto());
 
         BigDecimal rentabilidadeEfetiva = simulacaoCalculator.calcularRentabilidadeProporcional(
-                produtoValidadoResponse.rentabilidade(), request.prazoMeses());
+                produto.getRentabilidade(), request.prazoMeses());
 
         BigDecimal valorFinal = simulacaoCalculator.calcularValorFinal(
-                request.valor(), produtoValidadoResponse.rentabilidade(), request.prazoMeses());
+                request.valor(), produto.getRentabilidade(), request.prazoMeses());
 
-        Simulacao simulacaoEntity = simulacaoMapper.toEntity(produtoEntity, request, valorFinal, rentabilidadeEfetiva);
+        Simulacao simulacao = simulacaoMapper.toEntity(cliente, produto, request, valorFinal, rentabilidadeEfetiva);
 
-        simulacaoRepository.persist(simulacaoEntity);
+        simulacaoRepository.persist(simulacao);
+
+        ProdutoValidadoResponse produtoValidadoResponse = ProdutoMapper.toResponse(produto);
 
         return simulacaoMapper.toResponse(produtoValidadoResponse, valorFinal, rentabilidadeEfetiva,
-                request.prazoMeses(), simulacaoEntity.getDataSimulacao());
+                request.prazoMeses(), simulacao.getDataSimulacao());
     }
 
     @Transactional

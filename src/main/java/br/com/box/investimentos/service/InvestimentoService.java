@@ -2,6 +2,7 @@ package br.com.box.investimentos.service;
 
 import br.com.box.investimentos.dto.request.InvestimentoRequest;
 import br.com.box.investimentos.dto.response.InvestimentoResponse;
+import br.com.box.investimentos.entity.Cliente;
 import br.com.box.investimentos.entity.Investimento;
 import br.com.box.investimentos.entity.Produto;
 import br.com.box.investimentos.mapper.InvestimentoMapper;
@@ -16,20 +17,24 @@ public class InvestimentoService {
 
     private final InvestimentoRepository investimentoRepository;
     private final ProdutoService produtoService;
+    private final ClienteService clienteService;
 
     public InvestimentoService(InvestimentoRepository investimentoRepository,
-                               ProdutoService produtoService) {
+                               ProdutoService produtoService,
+                               ClienteService clienteService) {
         this.investimentoRepository = investimentoRepository;
         this.produtoService = produtoService;
-
+        this.clienteService = clienteService;
     }
 
     @Transactional
     public InvestimentoResponse realizarInvestimento(InvestimentoRequest request) {
+        Cliente cliente = clienteService.buscarPorId(request.clienteId());
+
         Produto produto = produtoService.buscarPorId(request.produtoId());
 
         Investimento investimento = new Investimento(
-                request.clienteId(),
+                cliente,
                 produto,
                 request.valor(),
                 request.data()

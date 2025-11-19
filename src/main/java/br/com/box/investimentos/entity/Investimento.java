@@ -12,8 +12,9 @@ public class Investimento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "cliente_id", nullable = false)
-    private Long clienteId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cliente_id", nullable = false)
+    private Cliente cliente;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "produto_id", nullable = false)
@@ -28,11 +29,11 @@ public class Investimento {
     public Investimento() {
     }
 
-    public Investimento(Long clienteId,
+    public Investimento(Cliente cliente,
                         Produto produto,
                         BigDecimal valor,
                         String data) {
-        this.clienteId = clienteId;
+        this.cliente = cliente;
         this.produto = produto;
         this.valor = valor;
         this.data = data;
@@ -46,12 +47,12 @@ public class Investimento {
         this.id = id;
     }
 
-    public Long getClienteId() {
-        return clienteId;
+    public Cliente getCliente() {
+        return cliente;
     }
 
-    public void setClienteId(Long clienteId) {
-        this.clienteId = clienteId;
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
     }
 
     public Produto getProduto() {

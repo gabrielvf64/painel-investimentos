@@ -12,8 +12,9 @@ public class Simulacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "cliente_id", nullable = false)
-    private Long clienteId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cliente_id", nullable = false)
+    private Cliente cliente;
 
     private BigDecimal valor;
 
@@ -36,14 +37,14 @@ public class Simulacao {
     public Simulacao() {
     }
 
-    public Simulacao(Long clienteId,
+    public Simulacao(Cliente cliente,
                      BigDecimal valor,
                      Integer prazoMeses,
                      Produto produto,
                      BigDecimal valorFinal,
                      BigDecimal rentabilidadeEfetiva,
                      String dataSimulacao) {
-        this.clienteId = clienteId;
+        this.cliente = cliente;
         this.valor = valor;
         this.prazoMeses = prazoMeses;
         this.produto = produto;
@@ -60,12 +61,12 @@ public class Simulacao {
         this.id = id;
     }
 
-    public Long getClienteId() {
-        return clienteId;
+    public Cliente getCliente() {
+        return cliente;
     }
 
-    public void setClienteId(Long clienteId) {
-        this.clienteId = clienteId;
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
     }
 
     public BigDecimal getValor() {
