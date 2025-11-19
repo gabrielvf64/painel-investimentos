@@ -10,6 +10,6 @@ import java.util.List;
 public class InvestimentoRepository implements PanacheRepository<Investimento> {
 
     public List<Investimento> findByClienteId(Long clienteId) {
-        return find("clienteId", clienteId).list();
+        return find("cliente.id", clienteId).list();
     }
 }

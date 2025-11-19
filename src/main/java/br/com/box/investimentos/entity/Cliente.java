@@ -19,6 +19,7 @@ public class Cliente {
     private String email;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "perfil_risco", nullable = false)
     private PerfilRisco perfilRisco;
 
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
