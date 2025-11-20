@@ -55,6 +55,8 @@ public class SimulacaoService {
 
         simulacaoRepository.persist(simulacao);
 
+        clienteService.atualizarPerfil(cliente.getId());
+
         ProdutoValidadoResponse produtoValidadoResponse = ProdutoMapper.toResponse(produto);
 
         return simulacaoMapper.toResponse(produtoValidadoResponse, valorFinal, rentabilidadeEfetiva,

@@ -41,6 +41,9 @@ public class InvestimentoService {
         );
 
         investimentoRepository.persist(investimento);
+
+        clienteService.atualizarPerfil(cliente.getId());
+
         return InvestimentoMapper.toResponse(investimento);
     }
 
