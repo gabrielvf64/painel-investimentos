@@ -1,7 +1,7 @@
 package br.com.box.investimentos.mapper;
 
 import br.com.box.investimentos.dto.request.SimulacaoRequest;
-import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
+import br.com.box.investimentos.dto.response.ProdutoResponse;
 import br.com.box.investimentos.dto.response.ResultadoSimulacaoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoHistoricoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoResponse;
@@ -37,7 +37,7 @@ public class SimulacaoMapper {
         );
     }
 
-    public SimulacaoResponse toResponse(ProdutoValidadoResponse produto,
+    public SimulacaoResponse toResponse(ProdutoResponse produto,
                                         BigDecimal valorFinal,
                                         BigDecimal rentabilidadeEfetiva,
                                         int prazoMeses,

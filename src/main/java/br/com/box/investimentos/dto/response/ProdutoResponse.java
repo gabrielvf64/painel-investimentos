@@ -5,7 +5,7 @@ import br.com.box.investimentos.enums.TipoProduto;
 
 import java.math.BigDecimal;
 
-public record ProdutoValidadoResponse(
+public record ProdutoResponse(
         Long id,
         String nome,
         TipoProduto tipo,
