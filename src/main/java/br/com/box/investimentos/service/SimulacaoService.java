@@ -1,13 +1,14 @@
 package br.com.box.investimentos.service;
 
 import br.com.box.investimentos.dto.request.SimulacaoRequest;
-import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
+import br.com.box.investimentos.dto.response.ProdutoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoHistoricoResponse;
 import br.com.box.investimentos.dto.response.SimulacaoPorProdutoDiaResponse;
 import br.com.box.investimentos.dto.response.SimulacaoResponse;
 import br.com.box.investimentos.entity.Cliente;
 import br.com.box.investimentos.entity.Produto;
 import br.com.box.investimentos.entity.Simulacao;
+import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.mapper.ProdutoMapper;
 import br.com.box.investimentos.mapper.SimulacaoMapper;
 import br.com.box.investimentos.repository.SimulacaoRepository;
@@ -26,17 +27,19 @@ public class SimulacaoService {
     private final SimulacaoCalculator simulacaoCalculator;
     private final ProdutoService produtoService;
     private final ClienteService clienteService;
+    private final ProdutoMapper produtoMapper;
 
     public SimulacaoService(SimulacaoRepository simulacaoRepository,
                             SimulacaoMapper simulacaoMapper,
                             SimulacaoCalculator simulacaoCalculator,
                             ProdutoService produtoService,
-                            ClienteService clienteService) {
+                            ClienteService clienteService, ProdutoMapper produtoMapper) {
         this.simulacaoRepository = simulacaoRepository;
         this.simulacaoMapper = simulacaoMapper;
         this.simulacaoCalculator = simulacaoCalculator;
         this.produtoService = produtoService;
         this.clienteService = clienteService;
+        this.produtoMapper = produtoMapper;
     }
 
     @Transactional
@@ -57,9 +60,9 @@ public class SimulacaoService {
 
         clienteService.atualizarPerfil(cliente.getId());
 
-        ProdutoValidadoResponse produtoValidadoResponse = ProdutoMapper.toResponse(produto);
+        ProdutoResponse produtoResponse = produtoMapper.toResponse(produto);
 
-        return simulacaoMapper.toResponse(produtoValidadoResponse, valorFinal, rentabilidadeEfetiva,
+        return simulacaoMapper.toResponse(produtoResponse, valorFinal, rentabilidadeEfetiva,
                 request.prazoMeses(), simulacao.getDataSimulacao());
     }
 
@@ -77,6 +80,13 @@ public class SimulacaoService {
         LocalDate dataInicio = parseDate(dataInicioString);
         LocalDate dataFim = parseDate(dataFimString);
         return simulacaoRepository.listarPorProdutoDia(dataInicio, dataFim, produto);
+    }
+
+    public List<RiscoProduto> obterRiscosPorCliente(Long clienteId) {
+        return simulacaoRepository.findByClienteId(clienteId).stream()
+                .map(sim -> sim.getProduto().getRisco())
+                .distinct()
+                .toList();
     }
 
     private LocalDate parseDate(String dataEmString) {

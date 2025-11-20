@@ -1,6 +1,6 @@
 package br.com.box.investimentos.resource;
 
-import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
+import br.com.box.investimentos.dto.response.ProdutoResponse;
 import br.com.box.investimentos.service.ProdutoService;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -21,8 +21,8 @@ public class ProdutoResource {
     }
 
     @GET
-    @Path("/{perfil}")
-    public List<ProdutoValidadoResponse> getProdutosRecomendados(@PathParam("perfil") String perfil) {
-        return produtoService.recomendarPorPerfil(perfil);
+    @Path("/{clienteId}")
+    public List<ProdutoResponse> getProdutosRecomendados(@PathParam("clienteId") Long clienteId) {
+        return produtoService.recomendarPorPerfil(clienteId);
     }
 }

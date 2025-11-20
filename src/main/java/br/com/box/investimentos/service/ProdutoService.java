@@ -1,10 +1,10 @@
 package br.com.box.investimentos.service;
 
-import br.com.box.investimentos.dto.response.ProdutoValidadoResponse;
+import br.com.box.investimentos.dto.response.ProdutoResponse;
 import br.com.box.investimentos.entity.Produto;
+import br.com.box.investimentos.enums.PerfilRisco;
 import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.enums.TipoProduto;
-import br.com.box.investimentos.exception.PerfilInvalidoException;
 import br.com.box.investimentos.exception.ProdutoNaoEncontradoException;
 import br.com.box.investimentos.mapper.ProdutoMapper;
 import br.com.box.investimentos.repository.ProdutoRepository;
@@ -18,11 +18,20 @@ public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
     private final ProdutoMapper produtoMapper;
+    private final PerfilRiscoService perfilRiscoService;
+    private final InvestimentoService investimentoService;
+    private final SimulacaoService simulacaoService;
 
     public ProdutoService(ProdutoRepository produtoRepository,
-                          ProdutoMapper produtoMapper) {
+                          ProdutoMapper produtoMapper,
+                          PerfilRiscoService perfilRiscoService,
+                          InvestimentoService investimentoService,
+                          SimulacaoService simulacaoService) {
         this.produtoRepository = produtoRepository;
         this.produtoMapper = produtoMapper;
+        this.perfilRiscoService = perfilRiscoService;
+        this.investimentoService = investimentoService;
+        this.simulacaoService = simulacaoService;
     }
 
     public Produto buscarPorTipo(TipoProduto tipoProduto) {
@@ -33,31 +42,6 @@ public class ProdutoService {
         return produto;
     }
 
-    public List<ProdutoValidadoResponse> recomendarPorPerfil(String perfilString) {
-        RiscoProduto riscoProduto;
-        try {
-            riscoProduto = RiscoProduto.valueOf(perfilString.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new PerfilInvalidoException("Perfil inválido: " + perfilString);
-        }
-
-        List<Produto> produtos;
-        switch (riscoProduto) {
-            case BAIXO -> produtos = recomendarConservador();
-            case MEDIO -> produtos = recomendarModerado();
-            case ALTO -> produtos = recomendarAgressivo();
-            default -> throw new PerfilInvalidoException("Perfil inválido: " + perfilString);
-        }
-
-        if (produtos.isEmpty()) {
-            throw new ProdutoNaoEncontradoException("Nenhum produto encontrado para perfil: " + riscoProduto.getDescricao());
-        }
-
-        return produtos.stream()
-                .map(ProdutoMapper::toResponse)
-                .toList();
-    }
-
     public Produto buscarPorId(Long produtoId) {
         Produto produto = produtoRepository.findById(produtoId);
         if (produto == null) {
@@ -66,20 +50,35 @@ public class ProdutoService {
         return produto;
     }
 
-    private List<Produto> recomendarConservador() {
-        return produtoRepository.findByRisco(RiscoProduto.BAIXO);
+    public List<ProdutoResponse> recomendarPorPerfil(Long clienteId) {
+        PerfilRisco perfilRisco = perfilRiscoService.definirPerfil(clienteId);
+
+        List<RiscoProduto> riscosHistoricoProduto = Stream.concat(
+                investimentoService.obterRiscosPorCliente(clienteId).stream(),
+                simulacaoService.obterRiscosPorCliente(clienteId).stream()
+        ).distinct().toList();
+
+        List<Produto> produtosRecomendados = produtoRepository.findAll().stream()
+                .filter(produto -> recomendaProduto(produto.getRisco(), perfilRisco, riscosHistoricoProduto))
+                .toList();
+
+        if (produtosRecomendados.isEmpty()) {
+            throw new ProdutoNaoEncontradoException("Nenhum produto encontrado para perfil: " + perfilRisco.getNome());
+        }
+
+        return produtosRecomendados.stream()
+                .map(produtoMapper::toResponse)
+                .toList();
     }
 
-    private List<Produto> recomendarModerado() {
-        List<Produto> baixo = produtoRepository.findByRisco(RiscoProduto.BAIXO);
-        List<Produto> medio = produtoRepository.findByRisco(RiscoProduto.MEDIO);
-        return Stream.concat(baixo.stream(), medio.stream()).toList();
+    private boolean recomendaProduto(RiscoProduto riscoProduto,
+                                     PerfilRisco perfilCliente,
+                                     List<RiscoProduto> riscosHistoricos) {
+        return switch (perfilCliente) {
+            case CONSERVADOR -> riscoProduto == RiscoProduto.BAIXO;
+            case MODERADO -> riscoProduto == RiscoProduto.MEDIO || riscoProduto == RiscoProduto.BAIXO;
+            case AGRESSIVO -> riscoProduto == RiscoProduto.ALTO || riscoProduto == RiscoProduto.MEDIO;
+            default -> false;
+        } || riscosHistoricos.contains(riscoProduto);
     }
-
-    private List<Produto> recomendarAgressivo() {
-        List<Produto> alto = produtoRepository.findByRisco(RiscoProduto.ALTO);
-        List<Produto> medio = produtoRepository.findByRisco(RiscoProduto.MEDIO);
-        return Stream.concat(alto.stream(), medio.stream()).toList();
-    }
-
 }

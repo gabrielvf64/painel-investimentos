@@ -5,6 +5,7 @@ import br.com.box.investimentos.dto.response.InvestimentoResponse;
 import br.com.box.investimentos.entity.Cliente;
 import br.com.box.investimentos.entity.Investimento;
 import br.com.box.investimentos.entity.Produto;
+import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.mapper.InvestimentoMapper;
 import br.com.box.investimentos.repository.InvestimentoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -51,6 +52,13 @@ public class InvestimentoService {
         List<Investimento> investimentos = investimentoRepository.findByClienteId(clienteId);
         return investimentos.stream()
                 .map(InvestimentoMapper::toResponse)
+                .toList();
+    }
+
+    public List<RiscoProduto> obterRiscosPorCliente(Long clienteId) {
+        return investimentoRepository.findByClienteId(clienteId).stream()
+                .map(investimento -> investimento.getProduto().getRisco())
+                .distinct()
                 .toList();
     }
 }
