@@ -14,7 +14,7 @@ public class ProdutoMapper {
                 produto.getNome(),
                 produto.getTipo(),
                 produto.getRentabilidade(),
-                RiscoProduto.valueOf(produto.getRisco().toUpperCase())
+                RiscoProduto.valueOf(produto.getRisco().getDescricao())
         );
     }
 }

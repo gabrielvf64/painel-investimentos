@@ -19,4 +19,13 @@ public enum TipoProduto {
     public String getDescricao() {
         return descricao;
     }
+
+    public boolean isTipicamenteLiquido() {
+        return switch (this) {
+            case TESOURO_DIRETO -> true;
+            case CDB -> false;
+            case LCI, LCA -> false;
+            case FUNDO -> false;
+        };
+    }
 }

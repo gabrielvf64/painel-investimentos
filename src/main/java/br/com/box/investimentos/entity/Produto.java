@@ -1,5 +1,6 @@
 package br.com.box.investimentos.entity;
 
+import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.enums.TipoProduto;
 import jakarta.persistence.*;
 
@@ -20,7 +21,9 @@ public class Produto {
     private TipoProduto tipo;
 
     private BigDecimal rentabilidade;
-    private String risco;
+
+    @Enumerated(EnumType.STRING)
+    private RiscoProduto risco;
 
     @OneToMany(mappedBy = "produto", cascade = CascadeType.ALL)
     private List<Simulacao> simulacoes;
@@ -60,11 +63,11 @@ public class Produto {
         this.rentabilidade = rentabilidade;
     }
 
-    public String getRisco() {
+    public RiscoProduto getRisco() {
         return risco;
     }
 
-    public void setRisco(String risco) {
+    public void setRisco(RiscoProduto risco) {
         this.risco = risco;
     }
 }

@@ -20,39 +20,75 @@ public class PerfilRiscoService {
     private final SimulacaoRepository simulacaoRepository;
     private final InvestimentoRepository investimentoRepository;
     private final PerfilRiscoCalculator calculator;
+    private final LiquidezHelper liquidezHelper;
 
     public PerfilRiscoService(SimulacaoRepository simulacaoRepository,
-                              InvestimentoRepository investimentoRepository) {
+                              InvestimentoRepository investimentoRepository,
+                              PerfilRiscoCalculator calculator,
+                              LiquidezHelper liquidezHelper) {
         this.simulacaoRepository = simulacaoRepository;
         this.investimentoRepository = investimentoRepository;
-        this.calculator = new PerfilRiscoCalculator();
+        this.calculator = calculator;
+        this.liquidezHelper = liquidezHelper;
     }
 
     public PerfilRiscoResponse avaliarPerfil(Long clienteId) {
+        int scoreFinal = calcularScoreFinal(clienteId);
+
+        PerfilRisco perfil = calculator.classificarPerfil(scoreFinal);
+
+        return new PerfilRiscoResponse(
+                clienteId,
+                perfil.getNome(),
+                scoreFinal,
+                perfil.getDescricao()
+        );
+    }
+
+    public PerfilRisco definirPerfil(Long clienteId) {
+        int scoreFinal = calcularScoreFinal(clienteId);
+        return calculator.classificarPerfil(scoreFinal);
+    }
+
+    private int calcularScoreFinal(Long clienteId) {
         List<Investimento> investimentos = investimentoRepository.findByClienteId(clienteId);
         List<Simulacao> simulacoes = simulacaoRepository.findByClienteId(clienteId);
 
+        int scoreInvestimentos = calcularScoreInvestimentos(investimentos);
+        int scoreSimulacoes = calcularScoreSimulacoes(simulacoes);
+
+        return (int) Math.round(scoreInvestimentos * PERCENTUAL_PESO_INVESTIMENTOS +
+                scoreSimulacoes * PERCENTUAL_PESO_SIMULACOES
+        );
+    }
+
+    private int calcularScoreInvestimentos(List<Investimento> investimentos) {
         BigDecimal volumeInvestido = investimentos.stream()
                 .map(Investimento::getValor)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        int quantidadeInvestimentos = investimentos.size();
+
+        BigDecimal rentabilidadeMedia = calculator.calcularRentabilidadeMediaInvestimentos(investimentos);
+
+        boolean prefereLiquidez = investimentos.stream()
+                .anyMatch(investimento -> investimento.getProduto() != null && liquidezHelper.temLiquidezDiaria(investimento.getProduto()));
+
+        return calculator.calcularPontuacao(volumeInvestido, quantidadeInvestimentos, rentabilidadeMedia, prefereLiquidez);
+    }
+
+    private int calcularScoreSimulacoes(List<Simulacao> simulacoes) {
         BigDecimal volumeSimulado = simulacoes.stream()
                 .map(Simulacao::getValor)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        int quantidadeInvestimentos = investimentos.size();
         int quantidadeSimulacoes = simulacoes.size();
 
-        BigDecimal rentabilidadeMediaInvestimentos = calculator.calcularRentabilidadeMediaInvestimentos(investimentos);
-        BigDecimal rentabilidadeMediaSimulacoes = calculator.calcularRentabilidadeMediaSimulacoes(simulacoes);
+        BigDecimal rentabilidadeMedia = calculator.calcularRentabilidadeMediaSimulacoes(simulacoes);
 
-        int scoreInvestimentos = calculator.calcularPontuacao(volumeInvestido, quantidadeInvestimentos, rentabilidadeMediaInvestimentos);
-        int scoreSimulacoes = calculator.calcularPontuacao(volumeSimulado, quantidadeSimulacoes, rentabilidadeMediaSimulacoes);
+        boolean prefereLiquidez = simulacoes.stream()
+                .anyMatch(simulacao -> simulacao.getProduto() != null && liquidezHelper.temLiquidezDiaria(simulacao.getProduto()));
 
-        int scoreFinal = (int) Math.round(scoreInvestimentos * PERCENTUAL_PESO_INVESTIMENTOS + scoreSimulacoes * PERCENTUAL_PESO_SIMULACOES);
-
-        PerfilRisco perfil = calculator.classificarPerfil(scoreFinal);
-
-        return new PerfilRiscoResponse(clienteId, perfil.getNome(), scoreFinal, perfil.getDescricao());
+        return calculator.calcularPontuacao(volumeSimulado, quantidadeSimulacoes, rentabilidadeMedia, prefereLiquidez);
     }
 }
