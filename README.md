@@ -1,95 +1,88 @@
-# painel-investimentos
+# 📘 Box Investimentos API
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+## 🧩 Visão Geral
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+Este projeto é uma **API REST para simulações e gestão de investimentos**, que permite:
 
-## Running the application in dev mode
+- Cadastrar clientes
+- Avaliar perfil de risco
+- Realizar investimentos e consultar histórico
+- Simular rentabilidade de produtos
+- Obter recomendações de produtos de acordo com o perfil
 
-You can run your application in dev mode that enables live coding using:
+- Desenvolvido com **Quarkus** e **Java 21**
+- Utiliza **SQLite** como banco principal via Docker Compose
+- Expõe documentação da API em:  
+  👉 http://localhost:8080/q/swagger-ui/ (após subir localmente)
 
-```shell script
-./mvnw quarkus:dev
+---
+
+## 🚀 Como executar localmente
+
+### 1. Pré-requisitos
+
+- Java 17
+- Maven
+- [Docker Desktop](https://www.docker.com/products/docker-desktop) instalado e em execução
+
+### 2. Subir e rodar o projeto com Docker Compose
+
+```bash
+  docker-compose up -d
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+Isso iniciará a aplicação em modo desenvolvimento na porta 8080.
 
-## Packaging and running the application
+## 📮 Principais endpoints
 
-The application can be packaged using:
+### 👤 Cliente
 
-```shell script
-./mvnw package
-```
+- POST /clientes → Cadastrar novo cliente
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+### 📈 Simulações
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+- POST /simulacoes/simular-investimento → Simular investimento
+- GET /simulacoes → Listar todas as simulações
+- GET /simulacoes/por-produto-dia?dataInicio=YYYY-MM-DD&dataFim=YYYY-MM-DD&produto=XYZ → Listar simulações por produto e
+  dia
 
-If you want to build an _über-jar_, execute the following command:
+### 💰 Investimentos
 
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
-```
+- POST /investimentos → Realizar investimento
+- GET /investimentos/{clienteId} → Listar histórico de investimentos de um cliente
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+### 📊 Perfil de Risco
 
-## Creating a native executable
+- GET /perfil-risco/{clienteId} → Avaliar perfil de risco de um cliente
 
-You can create a native executable using:
+### 🎯 Produtos Recomendados
 
-```shell script
-./mvnw package -Dnative
-```
+- GET /produtos-recomendados/{clienteId} → Obter lista de produtos recomendados para o perfil do cliente
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+---
 
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
+## 🧪 Testes
 
-You can then execute your native executable with: `./target/painel-investimentos-1.0.0-SNAPSHOT-runner`
+Para rodar os testes:
 
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
+./mvnw test
 
-## Related Guides
+---
 
-- REST ([guide](https://quarkus.io/guides/rest)): A Jakarta REST implementation utilizing build time processing and Vert.x. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it.
-- Hibernate ORM ([guide](https://quarkus.io/guides/hibernate-orm)): Define your persistent model with Hibernate ORM and Jakarta Persistence
-- Flyway ([guide](https://quarkus.io/guides/flyway)): Handle your database schema migrations
-- Hibernate Validator ([guide](https://quarkus.io/guides/validation)): Validate object properties (field, getter) and method parameters for your beans (REST, CDI, Jakarta Persistence)
-- REST Client ([guide](https://quarkus.io/guides/rest-client)): Call REST services
-- SmallRye OpenAPI ([guide](https://quarkus.io/guides/openapi-swaggerui)): Document your REST APIs with OpenAPI - comes with Swagger UI
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplify your persistence code for Hibernate ORM via the active record or the repository pattern
-- SmallRye Health ([guide](https://quarkus.io/guides/smallrye-health)): Monitor service health
+## 📦 Postman
 
-## Provided Code
+Você pode importar a coleção de testes da API no Postman usando o link abaixo:
 
-### Hibernate ORM
+👉 [Download da coleção para Postman](./docs/painel-de-investimentos.postman_collection.json)
 
-Create your first JPA entity
+### Como importar no Postman:
 
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
+1. Abra o Postman
+2. Clique em Import
+3. Escolha a aba Link ou Upload File
+4. Cole o link acima ou selecione o arquivo .json baixado
+5. Clique em Import
 
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
+> A coleção inclui exemplos de cadastro de cliente, simulação, perfil de risco e investimentos.
 
-
-### REST Client
-
-Invoke different services through REST with JSON
-
-[Related guide section...](https://quarkus.io/guides/rest-client)
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
-
-### SmallRye Health
-
-Monitor your application's health using SmallRye Health
-
-[Related guide section...](https://quarkus.io/guides/smallrye-health)
+---
