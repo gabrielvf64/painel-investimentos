@@ -12,6 +12,7 @@ import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.mapper.ProdutoMapper;
 import br.com.box.investimentos.mapper.SimulacaoMapper;
 import br.com.box.investimentos.repository.SimulacaoRepository;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
@@ -57,6 +58,8 @@ public class SimulacaoService {
         Simulacao simulacao = simulacaoMapper.toEntity(cliente, produto, request, valorFinal, rentabilidadeEfetiva);
 
         simulacaoRepository.persist(simulacao);
+
+        Log.info("Simulação com ID " + simulacao.getId() + " criada com sucesso para o cliente ID " + cliente.getId());
 
         clienteService.atualizarPerfil(cliente.getId());
 

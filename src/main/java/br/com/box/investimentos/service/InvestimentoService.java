@@ -8,6 +8,7 @@ import br.com.box.investimentos.entity.Produto;
 import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.mapper.InvestimentoMapper;
 import br.com.box.investimentos.repository.InvestimentoRepository;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
@@ -42,6 +43,8 @@ public class InvestimentoService {
         );
 
         investimentoRepository.persist(investimento);
+
+        Log.info("Investimento de ID " + investimento.getId() + " realizado para o cliente ID " + cliente.getId());
 
         clienteService.atualizarPerfil(cliente.getId());
 

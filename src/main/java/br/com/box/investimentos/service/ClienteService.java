@@ -8,6 +8,7 @@ import br.com.box.investimentos.exception.ClienteNaoEncontradoException;
 import br.com.box.investimentos.exception.EmailDuplicadoException;
 import br.com.box.investimentos.mapper.ClienteMapper;
 import br.com.box.investimentos.repository.ClienteRepository;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
@@ -36,6 +37,8 @@ public class ClienteService {
 
         clienteRepository.persist(cliente);
 
+        Log.info("Cliente cadastrado com ID: " + cliente.getId());
+
         return clienteMapper.toResponse(cliente);
     }
 
@@ -48,6 +51,8 @@ public class ClienteService {
         cliente.setPerfilRisco(novoPerfil);
 
         clienteRepository.persist(cliente);
+
+        Log.info("Perfil de risco do cliente ID " + clienteId + " atualizado para " + novoPerfil);
     }
 
     public Cliente buscarPorId(Long id) {
