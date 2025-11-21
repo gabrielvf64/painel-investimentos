@@ -1,9 +1,7 @@
 package br.com.box.investimentos.factory;
 
 import br.com.box.investimentos.dto.request.SimulacaoRequest;
-import br.com.box.investimentos.dto.response.ProdutoResponse;
-import br.com.box.investimentos.dto.response.ResultadoSimulacaoResponse;
-import br.com.box.investimentos.dto.response.SimulacaoResponse;
+import br.com.box.investimentos.dto.response.*;
 import br.com.box.investimentos.entity.Cliente;
 import br.com.box.investimentos.entity.Produto;
 import br.com.box.investimentos.entity.Simulacao;
@@ -70,4 +68,26 @@ public class TestDataFactory {
                 LocalDate.now().toString()
         );
     }
+
+    public static SimulacaoHistoricoResponse criarHistoricoResponse() {
+        return new SimulacaoHistoricoResponse(
+                100L,
+                1L,
+                "CDB",
+                BigDecimal.valueOf(1000),
+                BigDecimal.valueOf(1050),
+                12,
+                LocalDate.now().toString()
+        );
+    }
+
+    public static SimulacaoPorProdutoDiaResponse criarPorProdutoDiaResponse() {
+        return new SimulacaoPorProdutoDiaResponse(
+                "CDB",
+                LocalDate.now(),
+                5,
+                1020.5
+        );
+    }
+
 }

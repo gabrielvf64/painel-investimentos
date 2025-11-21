@@ -89,7 +89,7 @@ public class SimulacaoService {
                 .toList();
     }
 
-    private LocalDate parseDate(String dataEmString) {
+    LocalDate parseDate(String dataEmString) {
         if (dataEmString == null || dataEmString.isBlank()) {
             return null;
         }

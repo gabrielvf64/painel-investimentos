@@ -1,6 +1,7 @@
 package br.com.box.investimentos.service;
 
 import br.com.box.investimentos.dto.response.SimulacaoResponse;
+import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.exception.ClienteNaoEncontradoException;
 import br.com.box.investimentos.factory.TestDataFactory;
 import br.com.box.investimentos.mapper.ProdutoMapper;
@@ -13,6 +14,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 import static br.com.box.investimentos.factory.TestDataFactory.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -88,5 +91,97 @@ class SimulacaoServiceTest {
 
         assertNotNull(exception);
         assertEquals("Cliente não encontrado para ID: " + requestInvalido.clienteId(), exception.getMessage());
+    }
+
+    @Test
+    void deveListarTodasSimulacoesComSucesso() {
+        var simulacao = TestDataFactory.criarSimulacao();
+        var historicoResponse = TestDataFactory.criarHistoricoResponse();
+
+        when(simulacaoRepository.listAll()).thenReturn(List.of(simulacao));
+        when(simulacaoMapper.toHistorico(simulacao)).thenReturn(historicoResponse);
+
+        var result = simulacaoService.listarTodas();
+
+        assertEquals(1, result.size());
+        assertEquals(historicoResponse, result.get(0));
+    }
+
+    @Test
+    void deveRetornarListaVaziaQuandoNaoExistemSimulacoes() {
+        when(simulacaoRepository.listAll()).thenReturn(List.of());
+
+        var result = simulacaoService.listarTodas();
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void deveListarPorProdutoDiaComDatasValidas() {
+        var response = TestDataFactory.criarPorProdutoDiaResponse();
+
+        when(simulacaoRepository.listarPorProdutoDia(LocalDate.parse("2025-01-01"), LocalDate.parse("2025-01-31"), "CDB"))
+                .thenReturn(List.of(response));
+
+        var result = simulacaoService.listarPorProdutoDia("2025-01-01", "2025-01-31", "CDB");
+
+        assertEquals(1, result.size());
+        assertEquals(response, result.get(0));
+    }
+
+    @Test
+    void deveListarPorProdutoDiaComDatasNulas() {
+        var response = TestDataFactory.criarPorProdutoDiaResponse();
+
+        when(simulacaoRepository.listarPorProdutoDia(null, null, "CDB"))
+                .thenReturn(List.of(response));
+
+        var result = simulacaoService.listarPorProdutoDia(null, null, "CDB");
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void deveObterRiscosPorClienteComSucesso() {
+        var produto1 = TestDataFactory.criarProdutoValido();
+        produto1.setRisco(RiscoProduto.BAIXO);
+
+        var produto2 = TestDataFactory.criarProdutoValido();
+        produto2.setRisco(RiscoProduto.ALTO);
+
+        var simulacao1 = TestDataFactory.criarSimulacao();
+        simulacao1.setProduto(produto1);
+
+        var simulacao2 = TestDataFactory.criarSimulacao();
+        simulacao2.setProduto(produto2);
+
+        when(simulacaoRepository.findByClienteId(1L)).thenReturn(List.of(simulacao1, simulacao2));
+
+        var result = simulacaoService.obterRiscosPorCliente(1L);
+
+        assertEquals(2, result.size());
+        assertTrue(result.contains(RiscoProduto.BAIXO));
+        assertTrue(result.contains(RiscoProduto.ALTO));
+    }
+
+    @Test
+    void deveRetornarListaVaziaQuandoClienteNaoTemSimulacoes() {
+        when(simulacaoRepository.findByClienteId(1L)).thenReturn(List.of());
+
+        var result = simulacaoService.obterRiscosPorCliente(1L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void deveConverterStringParaLocalDate() {
+        var result = simulacaoService.parseDate("2025-01-01");
+        assertEquals(LocalDate.of(2025, 1, 1), result);
+    }
+
+    @Test
+    void deveRetornarNullQuandoStringForNulaOuVazia() {
+        assertNull(simulacaoService.parseDate(null));
+        assertNull(simulacaoService.parseDate(" "));
     }
 }
