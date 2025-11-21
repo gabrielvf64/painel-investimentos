@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: src/main/docker/Dockerfile.jvm
+    container_name: investimentos-app
+    volumes:
+      - ./data:/deployments/data
+    environment:
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:sqlite:/deployments/data/investimentos.db
+      QUARKUS_DATASOURCE_USERNAME: ""
+      QUARKUS_DATASOURCE_PASSWORD: ""
+    ports:
+      - "8080:8080"
