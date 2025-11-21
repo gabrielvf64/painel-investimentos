@@ -5,7 +5,6 @@ import br.com.box.investimentos.entity.Investimento;
 import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.exception.ClienteNaoEncontradoException;
 import br.com.box.investimentos.exception.ProdutoNaoEncontradoException;
-import br.com.box.investimentos.factory.TestDataFactory;
 import br.com.box.investimentos.repository.InvestimentoRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,6 +14,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
+import static br.com.box.investimentos.factory.ClienteFactory.criarClienteValido;
+import static br.com.box.investimentos.factory.InvestimentoFactory.criarInvestimento;
+import static br.com.box.investimentos.factory.InvestimentoFactory.criarInvestimentoRequestValido;
+import static br.com.box.investimentos.factory.ProdutoFactory.criarProdutoValido;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -35,9 +38,9 @@ class InvestimentoServiceTest {
 
     @Test
     void deveRealizarInvestimentoComSucesso() {
-        var request = TestDataFactory.criarInvestimentoRequestValido();
-        var cliente = TestDataFactory.criarClienteValido();
-        var produto = TestDataFactory.criarProdutoValido();
+        var request = criarInvestimentoRequestValido();
+        var cliente = criarClienteValido();
+        var produto = criarProdutoValido();
 
         when(clienteService.buscarPorId(request.clienteId())).thenReturn(cliente);
         when(produtoService.buscarPorId(request.produtoId())).thenReturn(produto);
@@ -58,7 +61,7 @@ class InvestimentoServiceTest {
 
     @Test
     void deveFalharQuandoClienteNaoEncontrado() {
-        var request = TestDataFactory.criarInvestimentoRequestValido();
+        var request = criarInvestimentoRequestValido();
 
         when(clienteService.buscarPorId(request.clienteId()))
                 .thenThrow(new ClienteNaoEncontradoException("Cliente não encontrado"));
@@ -69,8 +72,8 @@ class InvestimentoServiceTest {
 
     @Test
     void deveFalharQuandoProdutoNaoEncontrado() {
-        var request = TestDataFactory.criarInvestimentoRequestValido();
-        var cliente = TestDataFactory.criarClienteValido();
+        var request = criarInvestimentoRequestValido();
+        var cliente = criarClienteValido();
 
         when(clienteService.buscarPorId(request.clienteId())).thenReturn(cliente);
         when(produtoService.buscarPorId(request.produtoId()))
@@ -82,9 +85,9 @@ class InvestimentoServiceTest {
 
     @Test
     void deveListarHistoricoPorClienteComSucesso() {
-        var cliente = TestDataFactory.criarClienteValido();
-        var produto = TestDataFactory.criarProdutoValido();
-        var investimento = TestDataFactory.criarInvestimento(cliente, produto);
+        var cliente = criarClienteValido();
+        var produto = criarProdutoValido();
+        var investimento = criarInvestimento(cliente, produto);
 
         when(investimentoRepository.findByClienteId(cliente.getId()))
                 .thenReturn(List.of(investimento));
@@ -108,15 +111,15 @@ class InvestimentoServiceTest {
 
     @Test
     void deveObterRiscosPorClienteComSucesso() {
-        var produto1 = TestDataFactory.criarProdutoValido();
+        var produto1 = criarProdutoValido();
         produto1.setRisco(RiscoProduto.BAIXO);
 
-        var produto2 = TestDataFactory.criarProdutoValido();
+        var produto2 = criarProdutoValido();
         produto2.setRisco(RiscoProduto.ALTO);
 
-        var cliente = TestDataFactory.criarClienteValido();
-        var investimento1 = TestDataFactory.criarInvestimento(cliente, produto1);
-        var investimento2 = TestDataFactory.criarInvestimento(cliente, produto2);
+        var cliente = criarClienteValido();
+        var investimento1 = criarInvestimento(cliente, produto1);
+        var investimento2 = criarInvestimento(cliente, produto2);
 
         when(investimentoRepository.findByClienteId(cliente.getId()))
                 .thenReturn(List.of(investimento1, investimento2));

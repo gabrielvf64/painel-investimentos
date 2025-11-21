@@ -18,8 +18,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static br.com.box.investimentos.factory.TestDataFactory.criarProdutoResponse;
-import static br.com.box.investimentos.factory.TestDataFactory.criarProdutoValido;
+import static br.com.box.investimentos.factory.ProdutoFactory.criarProdutoResponse;
+import static br.com.box.investimentos.factory.ProdutoFactory.criarProdutoValido;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;

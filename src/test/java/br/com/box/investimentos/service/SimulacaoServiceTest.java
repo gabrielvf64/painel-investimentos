@@ -3,7 +3,6 @@ package br.com.box.investimentos.service;
 import br.com.box.investimentos.dto.response.SimulacaoResponse;
 import br.com.box.investimentos.enums.RiscoProduto;
 import br.com.box.investimentos.exception.ClienteNaoEncontradoException;
-import br.com.box.investimentos.factory.TestDataFactory;
 import br.com.box.investimentos.mapper.ProdutoMapper;
 import br.com.box.investimentos.mapper.SimulacaoMapper;
 import br.com.box.investimentos.repository.SimulacaoRepository;
@@ -17,7 +16,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-import static br.com.box.investimentos.factory.TestDataFactory.*;
+import static br.com.box.investimentos.factory.ClienteFactory.criarClienteValido;
+import static br.com.box.investimentos.factory.ProdutoFactory.criarProdutoResponse;
+import static br.com.box.investimentos.factory.ProdutoFactory.criarProdutoValido;
+import static br.com.box.investimentos.factory.SimulacaoFactory.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -81,7 +83,7 @@ class SimulacaoServiceTest {
 
     @Test
     void deveFalharQuandoClienteNaoEncontrado() {
-        var requestInvalido = TestDataFactory.criarSimulacaoRequestInvalido();
+        var requestInvalido = criarSimulacaoRequestInvalido();
 
         when(clienteService.buscarPorId(requestInvalido.clienteId()))
                 .thenThrow(new ClienteNaoEncontradoException("Cliente não encontrado para ID: " + requestInvalido.clienteId()));
@@ -95,8 +97,8 @@ class SimulacaoServiceTest {
 
     @Test
     void deveListarTodasSimulacoesComSucesso() {
-        var simulacao = TestDataFactory.criarSimulacao();
-        var historicoResponse = TestDataFactory.criarHistoricoResponse();
+        var simulacao = criarSimulacao();
+        var historicoResponse = criarSimulacaoHistoricoResponse();
 
         when(simulacaoRepository.listAll()).thenReturn(List.of(simulacao));
         when(simulacaoMapper.toHistorico(simulacao)).thenReturn(historicoResponse);
@@ -118,7 +120,7 @@ class SimulacaoServiceTest {
 
     @Test
     void deveListarPorProdutoDiaComDatasValidas() {
-        var response = TestDataFactory.criarPorProdutoDiaResponse();
+        var response = criarSimulacaoPorProdutoDiaResponse();
 
         when(simulacaoRepository.listarPorProdutoDia(LocalDate.parse("2025-01-01"), LocalDate.parse("2025-01-31"), "CDB"))
                 .thenReturn(List.of(response));
@@ -131,7 +133,7 @@ class SimulacaoServiceTest {
 
     @Test
     void deveListarPorProdutoDiaComDatasNulas() {
-        var response = TestDataFactory.criarPorProdutoDiaResponse();
+        var response = criarSimulacaoPorProdutoDiaResponse();
 
         when(simulacaoRepository.listarPorProdutoDia(null, null, "CDB"))
                 .thenReturn(List.of(response));
@@ -143,16 +145,16 @@ class SimulacaoServiceTest {
 
     @Test
     void deveObterRiscosPorClienteComSucesso() {
-        var produto1 = TestDataFactory.criarProdutoValido();
+        var produto1 = criarProdutoValido();
         produto1.setRisco(RiscoProduto.BAIXO);
 
-        var produto2 = TestDataFactory.criarProdutoValido();
+        var produto2 = criarProdutoValido();
         produto2.setRisco(RiscoProduto.ALTO);
 
-        var simulacao1 = TestDataFactory.criarSimulacao();
+        var simulacao1 = criarSimulacao();
         simulacao1.setProduto(produto1);
 
-        var simulacao2 = TestDataFactory.criarSimulacao();
+        var simulacao2 = criarSimulacao();
         simulacao2.setProduto(produto2);
 
         when(simulacaoRepository.findByClienteId(1L)).thenReturn(List.of(simulacao1, simulacao2));
