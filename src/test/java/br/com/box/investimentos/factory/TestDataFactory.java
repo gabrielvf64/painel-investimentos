@@ -1,0 +1,73 @@
+package br.com.box.investimentos.factory;
+
+import br.com.box.investimentos.dto.request.SimulacaoRequest;
+import br.com.box.investimentos.dto.response.ProdutoResponse;
+import br.com.box.investimentos.dto.response.ResultadoSimulacaoResponse;
+import br.com.box.investimentos.dto.response.SimulacaoResponse;
+import br.com.box.investimentos.entity.Cliente;
+import br.com.box.investimentos.entity.Produto;
+import br.com.box.investimentos.entity.Simulacao;
+import br.com.box.investimentos.enums.RiscoProduto;
+import br.com.box.investimentos.enums.TipoProduto;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public class TestDataFactory {
+
+    public static SimulacaoRequest criarSimulacaoRequestValido() {
+        return new SimulacaoRequest(1L, BigDecimal.valueOf(1000), 12, TipoProduto.CDB);
+    }
+
+    public static SimulacaoRequest criarSimulacaoRequestInvalido() {
+        return new SimulacaoRequest(null, BigDecimal.valueOf(-1000), 0, null);
+    }
+
+    public static Cliente criarClienteValido() {
+        Cliente cliente = new Cliente();
+        cliente.setId(1L);
+        return cliente;
+    }
+
+    public static Produto criarProdutoValido() {
+        Produto produto = new Produto();
+        produto.setId(10L);
+        produto.setNome("CDB Banco X");
+        produto.setTipo(TipoProduto.CDB);
+        produto.setRentabilidade(BigDecimal.valueOf(0.1));
+        produto.setRisco(RiscoProduto.BAIXO);
+        return produto;
+    }
+
+    public static Simulacao criarSimulacao() {
+        Simulacao simulacao = new Simulacao();
+        simulacao.setDataSimulacao(LocalDate.now().toString());
+        return simulacao;
+    }
+
+    public static ProdutoResponse criarProdutoResponse() {
+        return new ProdutoResponse(
+                10L,
+                "CDB Banco X",
+                TipoProduto.CDB,
+                BigDecimal.valueOf(0.1),
+                RiscoProduto.BAIXO
+        );
+    }
+
+    public static ResultadoSimulacaoResponse criarResultadoResponse() {
+        return new ResultadoSimulacaoResponse(
+                BigDecimal.valueOf(1050),
+                BigDecimal.valueOf(0.05),
+                12
+        );
+    }
+
+    public static SimulacaoResponse criarSimulacaoResponse() {
+        return new SimulacaoResponse(
+                criarProdutoResponse(),
+                criarResultadoResponse(),
+                LocalDate.now().toString()
+        );
+    }
+}
