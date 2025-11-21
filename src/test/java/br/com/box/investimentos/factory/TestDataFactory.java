@@ -39,6 +39,16 @@ public class TestDataFactory {
         return produto;
     }
 
+    public static Produto criarProdutoComRisco(RiscoProduto risco) {
+        Produto produto = new Produto();
+        produto.setId(30L);
+        produto.setNome("Produto Teste " + risco.name());
+        produto.setTipo(TipoProduto.LCI);
+        produto.setRentabilidade(BigDecimal.valueOf(0.15));
+        produto.setRisco(risco);
+        return produto;
+    }
+
     public static Simulacao criarSimulacao() {
         Simulacao simulacao = new Simulacao();
         simulacao.setDataSimulacao(LocalDate.now().toString());
