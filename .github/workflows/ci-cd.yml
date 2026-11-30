@@ -1,106 +1,109 @@
-name: CI-CD - Painel de Investimentos
-
-on:
-  push:
-    branches:
-      - projeto-ada
-
-  pull_request:
-    branches:
-      - projeto-ada
-
-jobs:
+  name: CI-CD - Painel de Investimentos
 
   # ==========================================
-  # JOB 1 - BUILD E TESTES
+  # GATILHOS - TODAS AS BRANCHES
   # ==========================================
 
-  build-and-test:
+  on:
+    push:
 
-    name: Build e Testes Java 21
+    pull_request:
 
-    runs-on: ubuntu-latest
+  jobs:
 
-    permissions:
-      contents: read
+    # ==========================================
+    # JOB 1 - BUILD E TESTES
+    # Executa em qualquer branch
+    # ==========================================
 
-    steps:
+    build-and-test:
 
-      - name: Checkout do projeto
-        uses: actions/checkout@v4
+      name: Build e Testes Java 21
 
-      - name: Configurar Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+      runs-on: ubuntu-latest
 
-      - name: Compilar e executar testes
-        run: |
-          chmod +x mvnw
-          ./mvnw --batch-mode clean verify
+      permissions:
+        contents: read
 
+      steps:
 
-  # ==========================================
-  # JOB 2 - BUILD E PUBLICAÇÃO DO DOCKER
-  # ==========================================
+        - name: Checkout do projeto
+          uses: actions/checkout@v4
 
-  docker-publish:
+        - name: Configurar Java 21
+          uses: actions/setup-java@v4
+          with:
+            distribution: temurin
+            java-version: '21'
+            cache: maven
 
-    name: Construir e publicar imagem Docker
+        - name: Compilar e executar testes
+          run: |
+            chmod +x mvnw
+            ./mvnw --batch-mode clean verify
+    
 
-    runs-on: ubuntu-latest
+    # ==========================================
+    # JOB 2 - BUILD E PUBLICAÇÃO DO DOCKER
+    # Executa somente na main
+    # ==========================================
 
-    needs: build-and-test
+    docker-publish:
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/projeto-ada'
+      name: Construir e publicar imagem Docker
 
-    permissions:
-      contents: read
-      packages: write
+      runs-on: ubuntu-latest
 
-    steps:
+      needs: build-and-test
 
-      - name: Checkout do projeto
-        uses: actions/checkout@v4
+      # Publica somente após push na main
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
-      - name: Configurar Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+      permissions:
+        contents: read
+        packages: write
 
-      - name: Gerar pacote da aplicação Quarkus
-        run: |
-          chmod +x mvnw
-          ./mvnw --batch-mode -DskipTests package
+      steps:
 
-      - name: Configurar Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        - name: Checkout do projeto
+          uses: actions/checkout@v4
 
-      - name: Login no GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+        - name: Configurar Java 21
+          uses: actions/setup-java@v4
+          with:
+            distribution: temurin
+            java-version: '21'
+            cache: maven
 
-      - name: Gerar metadados da imagem
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=raw,value=latest
-            type=sha
+        - name: Gerar pacote da aplicação Quarkus
+          run: |
+            chmod +x mvnw
+            ./mvnw --batch-mode -DskipTests package
 
-      - name: Construir e publicar imagem
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: src/main/docker/Dockerfile.jvm
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+        - name: Configurar Docker Buildx
+          uses: docker/setup-buildx-action@v3
+
+        - name: Login no GitHub Container Registry
+          uses: docker/login-action@v3
+          with:
+            registry: ghcr.io
+            username: ${{ github.actor }}
+            password: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Gerar metadados da imagem
+          id: meta
+          uses: docker/metadata-action@v5
+          with:
+            images: ghcr.io/${{ github.repository }}
+            tags: |
+              type=raw,value=latest
+              type=sha
+
+        - name: Construir e publicar imagem
+          uses: docker/build-push-action@v6
+          with:
+            context: .
+            file: src/main/docker/Dockerfile.jvm
+            push: true
+            tags: ${{ steps.meta.outputs.tags }}
+            labels: ${{ steps.meta.outputs.labels }}
